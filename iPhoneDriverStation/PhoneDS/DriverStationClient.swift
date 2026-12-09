@@ -54,6 +54,13 @@ struct RobotStatus: Equatable {
     var everConnected = false
 
     var opModeActive: Bool { activeOpMode != Robocol.stopOpMode }
+
+    /// The robot's battery in volts: "12.71", "12.8 V" or "12,71" -> 12.71. nil before the first reading
+    /// and when the robot has no voltage sensor (it then sends text such as "No voltage sensor").
+    var batteryVolts: Double? {
+        let first = battery.replacingOccurrences(of: ",", with: ".").split(separator: " ").first ?? ""
+        return Double(first.trimmingCharacters(in: CharacterSet(charactersIn: "Vv")))
+    }
 }
 
 final class DriverStationClient: @unchecked Sendable {

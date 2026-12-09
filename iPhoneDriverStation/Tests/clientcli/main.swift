@@ -74,6 +74,7 @@ while let line = readLine() {
             case "anotherDS": return st.anotherDSConnected
             case "telemetry": return st.telemetryLines.joined(separator: "|") == arg
             case "line": return st.telemetryLines.contains(arg)
+            case "battery": return st.battery == arg
             case "rumble": lock.lock(); defer { lock.unlock() }; return rumbles >= Int(arg)!
             default: return false
             }
@@ -84,6 +85,7 @@ while let line = readLine() {
         out = "connected=\(st.connected) ping=\(st.pingMs != nil) state=\(st.robotState) running=\(st.opModeRunning) "
             + "active=\(st.activeOpMode.replacingOccurrences(of: " ", with: "_")) "
             + "anotherDS=\(st.anotherDSConnected) battery=\(st.battery.replacingOccurrences(of: " ", with: "_")) "
+            + "volts=\(st.batteryVolts.map { String(format: "%.2f", $0) } ?? "none") "
             + "opmodes=" + st.opModes.map { "\($0.name.replacingOccurrences(of: " ", with: "_"))/\($0.group)/\($0.flavor)" }
                 .joined(separator: ",")
     case "FEED":   // FEED <left_stick_x> <left_stick_y> <a 0|1> <seconds>

@@ -67,9 +67,7 @@ struct ContentView: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(color.opacity(0.35)))
-                    if !st.battery.isEmpty {
-                        Label(Double(st.battery) != nil ? "\(st.battery) V" : st.battery, systemImage: "battery.75percent").font(.caption).foregroundStyle(.secondary)
-                    }
+                    if !st.battery.isEmpty { BatteryView(status: st) }
                 }
             }
             Button { showSettings = true } label: {
@@ -180,6 +178,41 @@ struct ContentView: View {
 }
 
 // MARK: - Pieces
+
+/// The robot's battery, colored by charge: green, yellow when it's getting low, red when it needs charging.
+private struct BatteryView: View {
+    let status: RobotStatus
+
+    var body: some View {
+        if let v = status.batteryVolts {
+            let (symbol, color) = Self.look(v)
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                Text(String(format: "%.2f V", v)).monospacedDigit()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(Capsule().fill(color.opacity(0.18)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(format: "Robot battery %.2f volts", v))
+        } else {
+            Label(status.battery, systemImage: "battery.0percent")   // e.g. "No voltage sensor"
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// FTC 12 V batteries read about 13–14 V when charged and should be swapped below 12 V.
+    static func look(_ v: Double) -> (symbol: String, color: Color) {
+        switch v {
+        case 13...: ("battery.100percent", .green)
+        case 12.5..<13: ("battery.75percent", .green)
+        case 12..<12.5: ("battery.50percent", .yellow)
+        case 11.5..<12: ("battery.25percent", .red)
+        default: ("battery.0percent", .red)
+        }
+    }
+}
 
 private struct Banner: View {
     let text: String

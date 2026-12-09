@@ -109,7 +109,13 @@ class TestSwiftClient(unittest.TestCase):
         self.robot.send(encode_telemetry([("\0Ɓ", "line two"), ("\0ƀ", "line one"),
                                           ("$Robot$Battery$Level$", "12.8 V")]))
         self.ds.ok("WAIT telemetry line one|line two")
-        self.assertEqual(self.ds.status()["battery"], "12.8_V")
+        self.assertEqual((self.ds.status()["battery"], self.ds.status()["volts"]), ("12.8_V", "12.80"))
+
+        # battery readings the app turns into volts for the colored battery display
+        for reading, volts in [("10.23", "10.23"), ("11,05", "11.05"), ("13.4V", "13.40"), ("No voltage sensor", "none")]:
+            self.robot.send(encode_telemetry([("$Robot$Battery$Level$", reading)]))
+            self.ds.ok(f"WAIT battery {reading}")
+            self.assertEqual(self.ds.status()["volts"], volts, reading)
 
     def test_another_ds_connected(self):
         self.robot.busy = True
@@ -148,7 +154,7 @@ class TestDemoRobot(unittest.TestCase):
         self.ds.ok("INIT Drive TeleOp")
         self.ds.ok("WAIT active Drive TeleOp")
         self.ds.ok("WAIT line Status: Initialized Drive TeleOp")
-        self.assertEqual(self.ds.status()["battery"], "12.71")
+        self.assertEqual((self.ds.status()["battery"], self.ds.status()["volts"]), ("12.71", "12.71"))
         self.ds.ok("WAIT line gamepad1: hold START + A on a controller")
 
         self.ds.ok("RUN Drive TeleOp")
